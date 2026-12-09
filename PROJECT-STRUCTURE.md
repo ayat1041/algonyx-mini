@@ -14,18 +14,17 @@ A small task-list app with two parts:
   tasks (in memory, no database).
 - **frontend/** — a Next.js website. It shows the pages, and talks to the API.
 
-The two parts share nothing. Each has its own `package.json` and its own copy of the endpoint
-types (`contracts/`).
+The two parts are **separate projects** that share nothing. Each has its own `package.json`,
+lockfile, `node_modules` and copy of the endpoint types (`contracts/`). You install and run each
+one in its own folder; see [README.md](README.md) section 1.
 
 ```
 algonyx-mini/
-├── backend/               Express API        → http://localhost:4100/api
-├── frontend/              Next.js website    → http://localhost:3100
+├── backend/               Express API        → http://localhost:8000/api   (cd backend && pnpm dev)
+├── frontend/              Next.js website    → http://localhost:3000       (cd frontend && pnpm dev)
 ├── README.md              the full learning guide
 ├── PROJECT-STRUCTURE.md   this file
-├── FRONTEND-GUIDE.md      frontend deep dive: layers, fetch wrappers, cookies, middleware, auth checks
-├── package.json           dev:backend / dev:frontend / check-types scripts
-└── pnpm-workspace.yaml    makes this its own small workspace
+└── FRONTEND-GUIDE.md      frontend deep dive: layers, fetch wrappers, cookies, middleware, auth checks
 ```
 
 ---

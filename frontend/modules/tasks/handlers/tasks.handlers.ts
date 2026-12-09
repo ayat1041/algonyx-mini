@@ -5,8 +5,6 @@
 import { toast } from 'sonner';
 import * as tasksService from '../services/tasks-service';
 import { handleErrorToast } from '@/shared/utils/error-handlers';
-import { createApiError } from '@/shared/utils/error-handling';
-import { createTaskAction } from '../actions/create-task.action';
 import type { CreateTaskPayloadValidationSchemaType } from '@/contracts/tasks/F0002-task-management/create-task.types';
 
 /**
@@ -43,19 +41,3 @@ export const handleDeleteTasks = async (taskIds: string[]) => {
   }
 };
 
-/**
- * Create a task through the Next.js SERVER (Server Action → fetchWithCookiesServer).
- * The action returns { success, message, status }; on failure we turn it back
- * into a normal error so the usual toast + re-throw rules apply.
- */
-export const handleCreateTaskOnServer = async (title: string) => {
-  try {
-    const result = await createTaskAction({ title });
-    if (!result.success) throw createApiError(result.message, result.status);
-    toast.success(result.message);
-    return result;
-  } catch (error) {
-    handleErrorToast(error);
-    throw error;
-  }
-};

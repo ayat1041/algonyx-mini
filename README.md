@@ -13,13 +13,25 @@ New here? Read the one-page map first: [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.
 
 ## 1. Run it
 
-```bash
-cd algonyx-mini
-pnpm install
+The backend and the frontend are two **separate projects**. Each has its own `package.json`,
+lockfile and `node_modules`, and you install and start each one in its own folder and terminal.
 
-pnpm dev:backend     # API      → http://localhost:4100/api
-pnpm dev:frontend    # Website  → http://localhost:3100   (second terminal)
+```bash
+# Terminal 1 — API → http://localhost:8000/api
+cd algonyx-mini/backend
+pnpm install --ignore-workspace
+pnpm dev
+
+# Terminal 2 — website → http://localhost:3000
+cd algonyx-mini/frontend
+pnpm install --ignore-workspace
+pnpm dev
 ```
+
+**Why `--ignore-workspace`?** algonyx-mini sits inside the Algonyx repo, which has its own
+`pnpm-workspace.yaml` higher up. Without the flag, pnpm walks up, finds that file and installs the
+whole Algonyx monorepo instead of this app. If algonyx-mini is copied out on its own, plain
+`pnpm install` works.
 
 No database and no `.env` needed. Data lives in memory, so restarting the API resets it.
 
@@ -35,8 +47,9 @@ Password for all three: `Password123!`
 disappear, then open `/admin/users` as the member. Every difference you see comes from the
 permission system explained in section 5.
 
-> The ports (3100/4100) and cookie names (`mini_session_token`) are different from Algonyx
-> (3000/4000, `session_token`) only so both can run at the same time without signing each other out.
+> **Ports:** the website uses 3000, like the Algonyx frontend, so stop Algonyx's dev server before
+> starting this one. The cookie names (`mini_session_token`, `mini_csrf_token`) differ from
+> Algonyx's (`session_token`, `csrf_token`), so signing in here won't sign you out of Algonyx.
 
 ---
 
@@ -351,7 +364,7 @@ Open these files in order and read each one. That's the whole system.
 Try the API by hand (after signing in, copy the two cookie values from the browser dev tools):
 
 ```bash
-curl -X DELETE http://localhost:4100/api/tasks/v1/tasks \
+curl -X DELETE http://localhost:8000/api/tasks/v1/tasks \
   -H 'Content-Type: application/json' \
   -H 'Cookie: mini_session_token=<...>' \
   -H 'x-csrf-token: <mini_csrf_token value>' \
@@ -377,5 +390,5 @@ Do them in order. Each one touches every layer, so you'll go through the whole s
 5. **New page.** Add `/tasks/mine` that lists only your tasks. Add the backend filter, the frontend
    page, `allowedRoutes`, and check whether `middleware.ts` needs a change.
 6. **Break it on purpose.** Remove `isAuthenticated()` from one route and call it. Remove the
-   `<Suspense>` from `app/tasks/layout.tsx` and run `pnpm --filter algonyx-mini-frontend build`.
+   `<Suspense>` from `app/tasks/layout.tsx` and run `pnpm build` in `frontend/`.
    Read the errors.

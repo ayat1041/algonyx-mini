@@ -47,7 +47,7 @@ function getCsrfToken(): string | null {
  *   return response.json();
  *
  * What actually goes out for the WRITE:
- *   PATCH http://localhost:4100/api/tasks/v1/tasks/123   ← base URL added
+ *   PATCH http://localhost:8000/api/tasks/v1/tasks/123   ← base URL added
  *   Cookie: mini_session_token=…; mini_csrf_token=…      ← sent by the browser (credentials: 'include')
  *   Content-Type: application/json                       ← from init
  *   x-csrf-token: …                                      ← added by the wrapper (not a GET)

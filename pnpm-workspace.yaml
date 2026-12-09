@@ -1,6 +1,0 @@
-# algonyx-mini is its own small workspace, separate from the Algonyx monorepo
-# around it. This file stops pnpm from treating it as part of the parent
-# workspace, so `pnpm install` here only installs these two apps.
-packages:
-  - "backend"
-  - "frontend"

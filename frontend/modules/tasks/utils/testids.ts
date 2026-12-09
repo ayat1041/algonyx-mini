@@ -10,7 +10,6 @@ export const TASKS_HEADER = {
   SEARCH_BUTTON: 'tasks-search-button',
   ADD_INPUT: 'tasks-add-input',
   ADD_BUTTON: 'tasks-add-button',
-  ADD_ON_SERVER_BUTTON: 'tasks-add-on-server-button',
 } as const;
 
 export const TASKS_TABLE = {

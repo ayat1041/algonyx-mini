@@ -233,7 +233,7 @@ client code already imports `api/<x>-api.ts` puts its server reads in a separate
 - `NEXT_PUBLIC_API_URL` is used by the browser.
 - `API_URL` is used by the server and the middleware.
 
-Both default to `http://localhost:4100/api` (`shared/constants/api.ts`).
+Both default to `http://localhost:8000/api` (`shared/constants/api.ts`).
 
 ---
 
@@ -278,24 +278,23 @@ SIGN OUT
 
 ### See it live
 
-Sign in as the member, open `/tasks` and watch the **API terminal**. In development it prints one
-line per request (`backend/src/middleware/token-flow-logger.middleware.ts`):
+Watch the **API terminal**. In development it prints one line per request
+(`backend/src/middleware/token-flow-logger.middleware.ts`):
 
 ```
 PATCH /api/tasks/v1/tasks/88af…  200  from browser
       session: 3d4855… → member@algonyx.test   csrf: header 553b78… matches session ✓
-POST /api/tasks/v1/tasks  201  from Next.js server
-      session: 3d4855… → member@algonyx.test   csrf: header 553b78… matches session ✓
+GET /api/admin/v1/users  200  from Next.js server
+      session: 9c01ab… → admin@algonyx.test    csrf: not needed (GET)
 ```
 
-| Do this on `/tasks` | Wrapper | Who sends the tokens |
+| Do this | Wrapper | Who sends the tokens |
 | --- | --- | --- |
-| Tick a task's **Done** box | `fetchWithCookies`, called directly (`tasks-api.ts` → `updateTask`) | the **browser**: session cookie by itself, CSRF header copied from `document.cookie` |
-| Click **Add sample task (via Next.js server)** | `fetchWithCookiesServer` (`tasks-server-api.ts` → `createTaskOnServer`, called by a Server Action) | the **Next.js server**: reads the cookies with `cookies()` and sends both itself |
+| As any user who can edit, tick a task's **Done** box on `/tasks` | `fetchWithCookies`, called directly (`tasks-api.ts` → `updateTask`) | the **browser**: session cookie by itself, CSRF header copied from `document.cookie` |
+| As the admin, open `/admin/users` | `fetchWithCookiesServer` (`users-server-api.ts` → `getUsers`) | the **Next.js server**: reads the cookies with `cookies()` and forwards them. It's a `GET`, so no CSRF header |
 
-Both lines show the **same** session and CSRF value. The API can't tell the two routes apart and
-checks them the same way. You'll also see a `GET session-info … from Next.js server` line before
-each page load: that's `middleware.ts` checking the session.
+You'll also see a `GET session-info … from Next.js server` line before each private page loads.
+That's `middleware.ts` checking the session.
 
 ### Why CSRF needs the second cookie
 
@@ -311,7 +310,7 @@ can't read the session token, so it can't steal the sign-in.
 
 ### Cookies across ports
 
-The site runs on `localhost:3100` and the API on `localhost:4100`. Browsers share cookies across
+The site runs on `localhost:3000` and the API on `localhost:8000`. Browsers share cookies across
 ports on the same host. So cookies set by the API are also sent to the Next.js server, and that's
 how `middleware.ts` can see them.
 

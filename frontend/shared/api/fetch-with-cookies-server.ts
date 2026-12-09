@@ -11,11 +11,9 @@
  * already imports api/<x>-api.ts puts its server reads in a separate
  * api/<x>-server-api.ts file (see modules/admin/users/api/).
  *
- * Examples in this project:
- *   - READ:  modules/admin/users/api/users-server-api.ts → getUsers()
- *            called by: app/admin/users/page.tsx → UsersPageServer → users-service → getUsers()
- *   - WRITE: modules/tasks/api/tasks-server-api.ts → createTaskOnServer()
- *            called by: "Add sample task" button → handler → createTaskAction (Server Action)
+ * Example in this project:
+ *   modules/admin/users/api/users-server-api.ts → getUsers()
+ *   called by: app/admin/users/page.tsx → UsersPageServer → users-service → getUsers()
  *
  * In Algonyx: @repo/utilities/fetch-with-cookies-server
  */
@@ -23,7 +21,7 @@ import { cookies } from 'next/headers';
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME, SERVER_API_URL } from '@/shared/constants/api';
 
 /**
- * Usage (only from server code: a Server Component, a Server Action, a *-server-api.ts file):
+ * Usage (only from server code: a *-server-api.ts file, called by an async Server Component):
  *
  *   // READ — no init needed (GET is the default, so no CSRF header)
  *   const response = await fetchWithCookiesServer('/admin/v1/users');
@@ -40,7 +38,7 @@ import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME, SERVER_API_URL } from '@/shared/con
  *   return response.json();
  *
  * What actually goes out for the WRITE:
- *   POST http://localhost:4100/api/tasks/v1/tasks        ← base URL added
+ *   POST http://localhost:8000/api/tasks/v1/tasks        ← base URL added
  *   Cookie: mini_session_token=…; mini_csrf_token=…      ← copied by the wrapper from cookies()
  *   Content-Type: application/json                       ← from init
  *   x-csrf-token: …                                      ← copied by the wrapper (not a GET)
