@@ -7,6 +7,8 @@ Everything you learn here works the same way in `apps/backend` and `apps/fronten
 names, folder names and rules match. The table at the end shows where each piece lives in
 Algonyx.
 
+**To run it:** [GETTING-STARTED.md](GETTING-STARTED.md).
+
 New here? Read the one-page map first: [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 
 **Frontend session — read in this order:**

@@ -22,6 +22,7 @@ one in its own folder; see [README.md](README.md) section 1.
 algonyx-mini/
 ├── backend/               Express API        → http://localhost:8000/api   (cd backend && pnpm dev)
 ├── frontend/              Next.js website    → http://localhost:3000       (cd frontend && pnpm dev)
+├── GETTING-STARTED.md     how to install and run both apps
 ├── README.md              the full learning guide
 ├── PROJECT-STRUCTURE.md   this file
 └── FRONTEND-GUIDE.md      frontend deep dive: layers, fetch wrappers, cookies, middleware, auth checks
