@@ -1,13 +1,8 @@
-import { SIGNIN_REDIRECT_ERRORS } from '@/shared/constants/messages';
 import SignInForm from '../(form)/SignInForm';
 import { SIGN_IN_PAGE } from '../../utils/testids';
 import { safeCallbackUrl } from '../../utils/helpers';
+import { SIGN_IN_REDIRECT_NOTICES } from '../../constants/sign-in.constants';
 import type { SignInPresenterProps } from '../../types/sign-in.component.types';
-
-const REDIRECT_MESSAGES: Record<string, string> = {
-  [SIGNIN_REDIRECT_ERRORS.LOGIN_REQUIRED.VALUE]: SIGNIN_REDIRECT_ERRORS.LOGIN_REQUIRED.MESSAGE,
-  [SIGNIN_REDIRECT_ERRORS.SESSION_EXPIRED.VALUE]: SIGNIN_REDIRECT_ERRORS.SESSION_EXPIRED.MESSAGE,
-};
 
 /**
  * PRESENTER — layout only. A SERVER component: nothing here needs the browser,
@@ -18,7 +13,7 @@ const REDIRECT_MESSAGES: Record<string, string> = {
  */
 export default function SignInPresenter({ callbackUrl, error }: SignInPresenterProps) {
   const safeCallback = safeCallbackUrl(callbackUrl ?? null);
-  const notice = REDIRECT_MESSAGES[error ?? ''];
+  const notice = SIGN_IN_REDIRECT_NOTICES[error ?? ''];
 
   return (
     <div className="mx-auto max-w-sm space-y-6 py-12" data-testid={SIGN_IN_PAGE.ROOT}>

@@ -9,6 +9,23 @@ Algonyx.
 
 New here? Read the one-page map first: [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 
+**Frontend session — read in this order:**
+
+| Topic | Where |
+| --- | --- |
+| Folder structure | [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md) → "Frontend" |
+| Layers and their purpose | [FRONTEND-GUIDE.md §1](FRONTEND-GUIDE.md#1-the-layers-ui--handler--service--api) |
+| Fetch functions | [FRONTEND-GUIDE.md §2](FRONTEND-GUIDE.md#2-the-fetch-wrappers) and §3 (cookies, CSRF) |
+| Middleware | [FRONTEND-GUIDE.md §4](FRONTEND-GUIDE.md#4-the-middleware-cookies-and-page-access) |
+| Auth context | [FRONTEND-GUIDE.md §5](FRONTEND-GUIDE.md#5-checking-auth-in-client-and-server-components) |
+| Error handling | [FRONTEND-GUIDE.md §6](FRONTEND-GUIDE.md#6-error-handling) |
+| Data test ids | [FRONTEND-GUIDE.md §7](FRONTEND-GUIDE.md#7-data-test-ids) |
+| Constants | [FRONTEND-GUIDE.md §8](FRONTEND-GUIDE.md#8-constants) |
+
+**Skip for now:** how types and validation schemas are stored: the `contracts/` folders, each
+module's `types/` folder, and the Zod schemas (`…ValidationSchema`). You'll see them in many files;
+treat them as "the shape of the data" and move on.
+
 ---
 
 ## 1. Run it
@@ -138,6 +155,7 @@ modules/tasks/
 │   ├── (header)/     search box, add form
 │   └── (table)/      table, rows, buttons, + TasksSectionContext
 ├── types/          types only this module uses
+├── constants/      fixed values only this module uses
 └── utils/          pure helpers + testids.ts
 ```
 

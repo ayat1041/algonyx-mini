@@ -10,6 +10,9 @@ Contents:
 3. [The session token and the CSRF token](#3-the-session-token-and-the-csrf-token)
 4. [The middleware: cookies and page access](#4-the-middleware-cookies-and-page-access)
 5. [Checking auth in client and server components](#5-checking-auth-in-client-and-server-components)
+6. [Error handling](#6-error-handling)
+7. [Data test ids](#7-data-test-ids)
+8. [Constants](#8-constants)
 
 ---
 
@@ -442,9 +445,190 @@ Hiding a button is for a tidy screen. If someone calls the API by hand, the back
 
 ---
 
+## 6. Error handling
+
+Every error ends up in **one** of three places on screen: a **toast**, a message **under a form
+field or form**, or a message **inline on the page**. Which one depends on what the user was doing.
+
+### Where an error comes from
+
+| What went wrong | Who creates the error | What it carries |
+| --- | --- | --- |
+| The API answered 4xx/5xx | `api/` function → `createApiErrorFromResponse(response)` | the backend's `message` + `status` |
+| The API couldn't be reached | the fetch wrapper → `createServiceUnavailableError()` | "We cannot reach the server right now…" + `503` |
+| The input failed the Zod schema | the service → `wrapZodError` | the schema's message (no status) |
+
+All three are normal `Error` objects with a `.message`, so every layer above handles them the same
+way. Helpers: `shared/utils/error-handling.ts` (no React, no toast).
+
+### Where an error ends up
+
+```
+api/ throws ──► service passes it on ──┬──► handler (a CHANGE)  ──► toast        handleErrorToast(error)
+                                       │                         └─► or the form shows it (see below)
+                                       └──► hook (a READ)        ──► inline on the page   <ErrorMessage>
+```
+
+**1. A change with no form on screen → toast.** A row checkbox or a Delete button has nowhere to
+show text, so the handler toasts:
+
+```ts
+// modules/tasks/handlers/tasks.handlers.ts
+} catch (error) {
+  handleErrorToast(error);   // shared/utils/error-handlers.tsx — status 422 → one toast with a list
+  throw error;               // the component still learns it failed
+}
+```
+
+**2. A form → the error appears in the form, not as a toast.** One error, one place. The sign-in and
+Add-task handlers have **no** `catch`; the form catches the error itself:
+
+```tsx
+// modules/tasks/components/(header)/AddTask.tsx
+} catch (error) {
+  const fieldError = getErrorStatus(error) === 422
+    ? parseFieldErrors(getErrorMessage(error)).title   // "title: Enter a title." → { title: "Enter a title." }
+    : undefined;
+  if (fieldError) setError('title', { message: fieldError });   // under the input
+  else setFormError(getErrorMessage(error));                    // under the form
+}
+```
+
+**3. A read (page load) → inline, never a toast.** A toast on page load is noise. The page shows it:
+
+```tsx
+// modules/tasks/components/pages/TasksPage.tsx
+<ErrorMessage>{getErrorMessage(error)}</ErrorMessage>
+```
+
+Special case: `auth-service.getSessionInfo` turns a **401 into `null`**, because "not signed in" is a
+normal state, not an error.
+
+### The rules
+
+- **Show the backend's `message` exactly as sent.** Never write your own error text. The only
+  frontend-written texts are in `shared/constants/messages.ts`, for when there's no reply at all.
+- **One error, one place.** Shown in the form → no toast as well.
+- **No toast on a page load.** Reads show errors inline.
+- **`toast()` is called only in `handlers/`** (and the shared `error-handlers.tsx` they use).
+  `app/layout.tsx` only places `<Toaster />`, the spot where toasts appear.
+- **Handlers re-throw** after toasting, so the component can stop its busy state or keep the dialog open.
+- **Every error on screen goes through `ErrorMessage`** (`shared/components/ErrorMessage.tsx`).
+  It's read aloud by screen readers (`role="alert"`), always small amber text, and renders nothing
+  when empty, so no `{error && …}` is needed. Pass `fieldId` to tie it to its input.
+
+In Algonyx: `@repo/utilities/error-handling`, `@repo/utilities/error-handlers`,
+`@repo/ui/components/common/ErrorMessage`.
+
+---
+
+## 7. Data test ids
+
+A `data-testid` is a stable name on an element, so **automated tests can find it**. In Algonyx the
+UI tests (Playwright, in the separate `e2e-frontend` repo) click and read the page through them:
+
+```ts
+await page.getByTestId('tasks-add-input').fill('Write the report');
+await page.getByTestId('tasks-add-button').click();
+await expect(page.getByTestId('tasks-table')).toContainText('Write the report');
+```
+
+CSS classes and visible text change often; test ids don't, so tests don't break on a restyle.
+
+### Where they live
+
+**Every test id is a constant**, never a string typed in a component:
+
+| For | File |
+| --- | --- |
+| a module's components | `modules/<module>/utils/testids.ts` |
+| app-level components (`components/AppHeader.tsx`) | `shared/utils/testids.ts` |
+
+Tests import the same file, so a renamed id can't silently break a test.
+
+### How they're written
+
+Grouped by **screen area**, as `as const` objects:
+
+```ts
+// modules/tasks/utils/testids.ts
+export const TASKS_HEADER = {
+  SEARCH_INPUT: 'tasks-search-input',
+  ADD_INPUT: 'tasks-add-input',
+  ADD_BUTTON: 'tasks-add-button',
+} as const;
+
+export const TASK_ROW = {
+  ROW_PREFIX: 'task-row',
+  DELETE_BUTTON: 'task-row-delete-button',
+} as const;
+```
+
+```tsx
+<input data-testid={TASKS_HEADER.ADD_INPUT} … />
+```
+
+- **Values:** kebab-case, `<module>-<area>-<thing>` (`tasks-add-button`).
+- **Repeated things (rows):** a prefix + the record's id, so each row is unique:
+  ``data-testid={`${TASK_ROW.ROW_PREFIX}-${task.id}`}`` → `task-row-9f1c…`.
+- **One action used in two places** can pick its id by context: `DeleteTasks.tsx` uses
+  `BULK_DELETE_BUTTON` in the bulk bar and `DELETE_BUTTON` in a row.
+- **A test id doesn't replace an accessible name.** A button still needs visible text or an
+  `aria-label`; tests can also find it by role and name.
+
+---
+
+## 8. Constants
+
+A constant is a **fixed value with a name**, written in `UPPER_SNAKE_CASE`, usually `as const`.
+Named once, so the same value isn't typed in many files, and a change happens in one place.
+
+### Where each kind lives
+
+| Kind | Where | Examples |
+| --- | --- | --- |
+| Used by **several modules** | `shared/constants/` | `api.ts`: API URL, cookie names · `messages.ts`: the few texts the frontend writes itself · `permissions.ts`: permission names |
+| Used by **one module** | `modules/<module>/constants/<topic>.constants.ts` | `sign-in.constants.ts`: notices by `?error=` value · `tasks-table.constants.ts`: page size, table columns |
+| **Endpoint paths** | `modules/<module>/api/api-constants.ts` | `TASK_ENDPOINTS.UPDATE(taskId)` |
+| **React Query keys** | exported next to their hook | `TASKS_QUERY_KEY` in `useTasksQuery.ts` |
+| **Test ids** | `utils/testids.ts` (section 7) | `TASKS_HEADER.ADD_BUTTON` |
+
+Start in the module. Move a constant to `shared/constants/` only when a **second module** needs it.
+In Algonyx, a value the backend uses too (permissions, status values) lives in `@repo/constants`, one
+copy for both apps; algonyx-mini has no shared packages, so the frontend keeps a copy.
+
+### Examples
+
+```ts
+// modules/tasks/constants/tasks-table.constants.ts
+export const TASKS_DEFAULT_LIMIT = 5;
+
+export const TASKS_TABLE_COLUMNS = [
+  { key: 'done', label: 'Done', className: 'w-12' },
+  { key: 'title', label: 'Title' },
+  …
+] as const;
+```
+
+```tsx
+// TableSection.tsx — the JSX loops over the constant; labels and widths change in one place
+{TASKS_TABLE_COLUMNS.map(column => <th key={column.key} …>{column.label}</th>)}
+```
+
+### What is NOT a constant
+
+- **Messages from the API.** "Task created." comes in the reply's `message`; never copy it into a
+  constant (it would drift from what the backend says).
+- **Values that come from the URL or the server**, like the current page number or the user's
+  permissions. Those are data, not constants.
+
+---
+
 ### Files to open next
 
 - `shared/api/fetch-with-cookies.ts` and `shared/api/fetch-with-cookies-server.ts`
 - `middleware.ts`
 - `context/auth-context.tsx` and `modules/auth/hooks/useSessionQuery.ts`
 - `modules/tasks/`: `api/` → `services/` → `handlers/` and `hooks/` → `components/`
+- `shared/utils/error-handling.ts`, `shared/utils/error-handlers.tsx`, `shared/components/ErrorMessage.tsx`
+- `modules/tasks/utils/testids.ts` and `modules/tasks/constants/tasks-table.constants.ts`

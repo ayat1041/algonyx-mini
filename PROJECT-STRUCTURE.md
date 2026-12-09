@@ -113,11 +113,12 @@ frontend/
 │         hooks/         for reads: React Query + URL params
 │         components/    pages/ (page + presenter), and folders per screen area
 │         types/         types only this module uses
-│         utils/         helpers + testids.ts
+│         constants/     fixed values only this module uses (<topic>.constants.ts)
+│         utils/         helpers + testids.ts (every data-testid the module renders)
 │
 ├── shared/                Code many modules use.
 │   ├── api/                     fetch-with-cookies.ts (browser) + fetch-with-cookies-server.ts (server)
-│   ├── utils/                   error helpers + the error toast
+│   ├── utils/                   error helpers, the error toast, testids for app-level components
 │   ├── components/              ErrorMessage
 │   └── constants/               API address, cookie names, permissions, messages
 │

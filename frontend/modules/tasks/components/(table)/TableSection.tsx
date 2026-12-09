@@ -5,6 +5,7 @@ import EmptyTasks from './EmptyTasks';
 import TasksPagination from './TasksPagination';
 import { useTasksSection } from './TasksSectionContext';
 import { TASKS_TABLE } from '../../utils/testids';
+import { TASKS_TABLE_COLUMNS } from '../../constants/tasks-table.constants';
 import type { TableSectionProps } from '../../types/tasks.component.types';
 
 export default function TableSection({ tasks, pagination }: TableSectionProps) {
@@ -31,13 +32,11 @@ export default function TableSection({ tasks, pagination }: TableSectionProps) {
                 />
               )}
             </th>
-            <th className="w-12 p-2">Done</th>
-            <th className="p-2">Title</th>
-            <th className="p-2">Owner</th>
-            <th className="p-2">Created</th>
-            <th className="p-2">
-              <span className="sr-only">Actions</span>
-            </th>
+            {TASKS_TABLE_COLUMNS.map(column => (
+              <th key={column.key} className={`p-2 ${'className' in column ? column.className : ''}`}>
+                {'srOnly' in column ? <span className="sr-only">{column.label}</span> : column.label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
