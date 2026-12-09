@@ -1,0 +1,11 @@
+{
+  "name": "algonyx-mini",
+  "private": true,
+  "description": "A tiny copy of the Algonyx structure for learning: Express API + Next.js frontend.",
+  "scripts": {
+    "dev:backend": "pnpm --filter algonyx-mini-backend dev",
+    "dev:frontend": "pnpm --filter algonyx-mini-frontend dev",
+    "check-types": "pnpm -r run check-types"
+  },
+  "packageManager": "pnpm@9.0.0"
+}
