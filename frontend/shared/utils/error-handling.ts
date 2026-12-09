@@ -15,8 +15,34 @@ export function createApiError(message: string | undefined, status: number): Err
 }
 
 /**
- * The error for a failed response, read from its JSON body.
+ * Turns a FAILED reply into a normal Error carrying the backend's message
+ * and the HTTP status. Used in every api/ function:
+ *
  *   if (!response.ok) throw await createApiErrorFromResponse(response);
+ *
+ * WHY: fetch() does NOT throw on 4xx/5xx — a 403 is a "successful" fetch with
+ * response.ok === false. Something has to stop the success path and say why.
+ *
+ * THE DIFFERENCE — the viewer deletes a task, the API answers:
+ *   HTTP 403  { "success": false, "message": "You do not have permission to do this." }
+ *
+ *   ✗ WITHOUT it (written by hand):
+ *       const body = await response.json();   // crashes with a JSON parse error if a
+ *                                             //   proxy sent an HTML error page
+ *       throw new Error(body.message);        // status is LOST → callers can't tell
+ *                                             //   401 (signed out) from 422 (bad input)
+ *
+ *   ✓ WITH it:
+ *       → Error { message: "You do not have permission to do this.", status: 403 }
+ *       - body not JSON?  → no crash; message falls back to UNEXPECTED_ERROR_MESSAGE
+ *       - status kept     → callers can branch on it
+ *       - message as sent → the backend's words, never our own
+ *
+ * WHO READS IT (the error travels up through service → handler / hook → UI):
+ *   handleErrorToast        message → toast; status 422 → one toast with a list
+ *   SignInForm / AddTask    status 422 → parseFieldErrors(message) → error under each field
+ *   auth-service            status 401 → returns null ("not signed in" is normal)
+ *   TasksPage               message → shown inline when the list can't load
  */
 export async function createApiErrorFromResponse(response: Response): Promise<ErrorWithStatus> {
   const body: { message?: string } | null = await response.json().catch(() => null);
