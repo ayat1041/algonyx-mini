@@ -33,7 +33,10 @@ pnpm dev
 whole Algonyx monorepo instead of this app. If algonyx-mini is copied out on its own, plain
 `pnpm install` works.
 
-No database and no `.env` needed. Data lives in memory, so restarting the API resets it.
+Settings live in each app's `.env` (`backend/.env`: port and allowed frontend address;
+`frontend/.env`: the API address). They're committed with working values, so there's nothing to
+set up. In the frontend, personal changes can go in `.env.local` (ignored by git). There's no database: data
+lives in memory, so restarting the API resets it.
 
 | Email                 | Role   | What they can do                                   |
 | --------------------- | ------ | -------------------------------------------------- |
